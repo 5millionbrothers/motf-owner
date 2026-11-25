@@ -10,9 +10,16 @@
   let adminPopups = [];
   let adminCommunity = [];
   let adminRecreation = [];
+  let recreationSubmissions = [];
 
   function client() { return window.motfSupabase; }
   function requireAdmin() { if (window.motfCurrentProfile?.role !== "admin") throw new Error("운영자 권한이 필요합니다."); }
+  async function confirmWrite(query) {
+    const { data, error } = await query.select("id").single();
+    if (error) throw error;
+    if (!data?.id) throw new Error("저장된 항목을 확인하지 못했습니다.");
+    return data.id;
+  }
   function panelShell(id, title, text, inner) { return `<section id="panel-${id}" class="panel admin-control-panel"><div class="view-title"><div><h1>${title}</h1><p>${text}</p></div></div>${inner}</section>`; }
 
   async function uploadMedia(file, folder) {
@@ -79,16 +86,16 @@
     <section data-admin-content-pane="recreation" hidden>${guide("레크레이션 목록 관리", "이용자 추천은 검토 후 아래 양식으로 정식 등록합니다. 공개/비공개, 수정, 삭제가 가능하며 사진과 예시 영상도 파일로 첨부할 수 있습니다.")}<form id="adminRecreationForm" class="admin-control-card"><input name="activityId" type="hidden"><h2>레크레이션 등록·수정</h2><div class="admin-form-grid"><label>이름<input name="title" required></label><label>진행 유형<select name="playType"><option value="icebreak">아이스브레이킹</option><option value="team">팀전</option><option value="solo">개인전</option></select></label><label>최소 인원<input name="peopleMin" type="number" min="1"></label><label>최대 인원<input name="peopleMax" type="number" min="1"></label><label>소요 시간(분)<input name="duration" type="number" min="1"></label><label>공간<select name="spaces" multiple size="2"><option value="indoor">실내</option><option value="outdoor">야외</option></select></label><label class="admin-field-wide">한 줄 소개<input name="summary" required></label><label class="admin-field-wide">준비물 (쉼표 구분)<input name="materials"></label><label class="admin-field-wide">진행 방법<textarea name="instructions" rows="4"></textarea></label><label class="admin-field-wide">대본 예시<textarea name="scriptExample" rows="4"></textarea></label><label class="admin-field-wide">사진·영상<input name="mediaFiles" type="file" accept="image/*,video/*" multiple></label><label>노출 순서<input name="sortOrder" type="number" value="100"></label><label class="admin-inline-check"><input name="isActive" type="checkbox" checked>즉시 공개</label></div><div class="motf-admin-action-group"><button class="primary-btn" type="submit">저장</button><button class="secondary-btn" type="button" id="adminRecreationReset">새로 작성</button></div></form><div id="adminRecreationList" class="admin-control-list"></div></section>`; }
 
   function contentHtmlV2() {
-    const actions = `<div class="motf-admin-action-group"><button class="primary-btn" type="submit">저장</button><button class="secondary-btn" type="button" data-v2-reset>새로 작성</button></div>`;
+    const actions = `<div class="motf-admin-action-group"><button class="secondary-btn" type="button" data-admin-content-preview>미리보기</button><button class="primary-btn" type="submit">저장</button><button class="secondary-btn" type="button" data-v2-reset>새로 작성</button></div>`;
     return `<form id="adminSocialFormV2" class="admin-control-card admin-social-form"><h2>공식 채널</h2><div class="admin-form-grid"><label class="admin-field-wide">Instagram 주소<input name="instagramUrl" type="url" placeholder="https://www.instagram.com/..."></label></div><button class="secondary-btn" type="submit">채널 저장</button></form>
       <div class="admin-content-tabs"><button class="active" data-admin-content-tab="events">MOriginal</button><button data-admin-content-tab="banners">메인 배너</button><button data-admin-content-tab="cards">카드뉴스</button><button data-admin-content-tab="popups">팝업</button><button data-admin-content-tab="community">커뮤니티</button><button data-admin-content-tab="recreation">레크레이션</button></div>
       ${window.motfAdminBanners.html()}
       ${window.motfAdminCommunityRecords.html()}
       <section data-admin-content-pane="events"><form id="adminEventFormV2" class="admin-control-card"><input name="recordId" type="hidden"><h2>MOriginal 등록·수정</h2><div class="admin-form-grid"><label>제목<input name="title" required></label><label>짧은 소개<input name="shortDescription" required></label><label>포스터 파일<input name="posterFile" type="file" accept="image/*"></label><label>추가 사진<input name="galleryFiles" type="file" accept="image/*" multiple></label><label>장소명<input name="venueName"></label><label>행사 시작<input name="startsAt" type="datetime-local" required></label><label>행사 종료<input name="endsAt" type="datetime-local" required></label><label>신청 시작<input name="opensAt" type="datetime-local" required></label><label>신청 마감<input name="closesAt" type="datetime-local" required></label><label>1인 가격<input name="price" type="number" min="0" required></label><label>정원<input name="capacity" type="number" min="1" required></label><label>구글폼 URL<input name="formUrl" type="url"></label><label>홍보 영상 URL<input name="promoVideoUrl" type="url"></label><label>상태<select name="status"><option value="scheduled">일정에 따라 자동</option><option value="draft">임시저장</option><option value="closed">수동 마감</option><option value="completed">진행 종료</option></select></label><label class="admin-field-wide">상세 소개<textarea name="description" rows="5"></textarea></label><label class="admin-field-wide">하이라이트 (줄바꿈 구분)<textarea name="highlights" rows="3"></textarea></label></div>${actions}</form><div id="adminEventListV2" class="admin-control-list"></div></section>
       <section data-admin-content-pane="cards" hidden><form id="adminCardFormV2" class="admin-control-card"><input name="recordId" type="hidden"><h2>카드뉴스·프로모션 등록·수정</h2><div class="admin-form-grid"><label>제목<input name="title" required></label><label>설명<input name="subtitle"></label><label>이미지 파일<input name="imageFile" type="file" accept="image/*"></label><label>연결 URL<input name="linkUrl" type="url"></label><label>콘텐츠 유형<select name="placement"><option value="card_news">카드뉴스</option><option value="promotion">프로모션</option><option value="hero">moTF PICK</option></select></label><label>moTF PICK 위치<select name="homeSlot"><option value="">미사용</option><option value="1">1 · 큰 카드</option><option value="2">2 · 오른쪽 위</option><option value="3">3 · 오른쪽 아래</option></select></label><label>목록 순서<input name="sortOrder" type="number" min="0" max="99" value="3"></label></div>${actions}</form><div id="adminCardListV2" class="admin-control-list"></div></section>
-      <section data-admin-content-pane="popups" hidden><form id="adminPopupFormV2" class="admin-control-card"><input name="recordId" type="hidden"><h2>팝업 등록·수정</h2><div class="admin-form-grid"><label>제목<input name="title" required></label><label>이미지 파일<input name="imageFile" type="file" accept="image/*"></label><label>연결 URL<input name="linkUrl" type="url"></label><label>시작<input name="startsAt" type="datetime-local" required value="${dateInput()}"></label><label>종료<input name="endsAt" type="datetime-local" required value="${dateInput(7)}"></label><label>닫기 유지 일수<input name="dismissDays" type="number" min="0" value="1"></label><label class="admin-field-wide">내용<textarea name="body" rows="3"></textarea></label></div>${actions}</form><div id="adminPopupListV2" class="admin-control-list"></div></section>
+      <section data-admin-content-pane="popups" hidden><form id="adminPopupFormV2" class="admin-control-card"><input name="recordId" type="hidden"><h2>팝업 등록·수정</h2><div class="admin-form-grid"><label>제목<input name="title" required></label><label>이미지 파일<input name="imageFile" type="file" accept="image/*"></label><label>연결 URL<input name="linkUrl" type="url"></label><label>버튼 문구<input name="linkLabel" maxlength="40" placeholder="자세히 보기"></label><label>팝업 위치<select name="position"><option value="center">화면 중앙</option><option value="top">화면 상단</option><option value="bottom-right">오른쪽 아래</option></select></label><label>디자인<select name="presentation"><option value="classic">기본</option><option value="image">이미지 전체 보기</option><option value="notice">텍스트 공지</option></select></label><label>시작<input name="startsAt" type="datetime-local" required value="${dateInput()}"></label><label>종료<input name="endsAt" type="datetime-local" required value="${dateInput(7)}"></label><label>닫기 유지 일수<input name="dismissDays" type="number" min="0" max="365" value="1"></label><label class="admin-field-wide">내용<textarea name="body" rows="3"></textarea></label></div>${actions}</form><div id="adminPopupListV2" class="admin-control-list"></div></section>
       <section data-admin-content-pane="community" hidden><form id="adminCommunityFormV2" class="admin-control-card"><input name="recordId" type="hidden"><h2>운영팀 게시글 등록·수정</h2><div class="admin-form-grid"><label>게시판<select name="board"><option value="market-share">나눔장터</option><option value="match">대결신청</option><option value="field-info">현장정보</option></select></label><label>제목<input name="title" required maxlength="100"></label><label class="admin-field-wide">내용<textarea name="body" rows="6" required></textarea></label><label class="admin-field-wide">사진·영상 첨부<input name="mediaFiles" type="file" accept="image/*,video/*" multiple></label></div>${actions}</form><div id="adminCommunityListV2" class="admin-control-list"></div><div id="adminCommunityDetailV2" class="admin-community-detail"></div></section>
-      <section data-admin-content-pane="recreation" hidden><form id="adminRecreationFormV2" class="admin-control-card"><input name="recordId" type="hidden"><h2>레크레이션 등록·수정</h2><div class="admin-form-grid"><label>이름<input name="title" required></label><label>진행 유형<select name="playType"><option value="icebreak">아이스브레이킹</option><option value="team">팀전</option><option value="solo">개인전</option></select></label><label>최소 인원<input name="peopleMin" type="number" min="1"></label><label>최대 인원<input name="peopleMax" type="number" min="1"></label><label>소요 시간(분)<input name="duration" type="number" min="1"></label><label>공간<select name="spaces" multiple size="2"><option value="indoor">실내</option><option value="outdoor">야외</option></select></label><label class="admin-field-wide">한 줄 소개<input name="summary" required></label><label class="admin-field-wide">준비물 (쉼표 구분)<input name="materials"></label><label class="admin-field-wide">진행 방법<textarea name="instructions" rows="4"></textarea></label><label class="admin-field-wide">진행 대본<textarea name="scriptExample" rows="4"></textarea></label><label>예시 영상 URL<input name="exampleVideoUrl" type="url" placeholder="https://youtu.be/..."></label><label>대본 파일<input name="scriptFile" type="file" accept=".txt,.pdf,.doc,.docx,application/pdf"></label><label class="admin-field-wide">사진·영상<input name="mediaFiles" type="file" accept="image/*,video/*" multiple></label><label>노출 순서<input name="sortOrder" type="number" value="100"></label><label class="admin-inline-check"><input name="isActive" type="checkbox" checked>즉시 공개</label></div>${actions}</form><div id="adminRecreationListV2" class="admin-control-list"></div></section>`;
+      <section data-admin-content-pane="recreation" hidden><section class="admin-control-card"><h2>이용자 추천 접수함</h2><div id="adminRecreationInbox"></div></section><form id="adminRecreationFormV2" class="admin-control-card"><input name="recordId" type="hidden"><input name="sourceSubmissionId" type="hidden"><p id="adminSubmissionContext" hidden></p><h2>레크레이션 등록·수정</h2><div class="admin-form-grid"><label>이름<input name="title" required></label><label>진행 유형<select name="playType"><option value="icebreak">아이스브레이킹</option><option value="team">팀전</option><option value="solo">개인전</option></select></label><label>최소 인원<input name="peopleMin" type="number" min="1"></label><label>최대 인원<input name="peopleMax" type="number" min="1"></label><label>소요 시간(분)<input name="duration" type="number" min="1"></label><label>공간<select name="spaces" multiple size="2"><option value="indoor">실내</option><option value="outdoor">야외</option></select></label><label class="admin-field-wide">한 줄 소개<input name="summary" required></label><label class="admin-field-wide">준비물 (쉼표 구분)<input name="materials"></label><label class="admin-field-wide">진행 방법<textarea name="instructions" rows="4"></textarea></label><label class="admin-field-wide">진행 대본<textarea name="scriptExample" rows="4"></textarea></label><label>예시 영상 URL<input name="exampleVideoUrl" type="url" placeholder="https://youtu.be/..."></label><label>대본 파일<input name="scriptFile" type="file" accept=".txt,.pdf,.doc,.docx,application/pdf"></label><label class="admin-field-wide">사진·영상<input name="mediaFiles" type="file" accept="image/*,video/*" multiple></label><label>노출 순서<input name="sortOrder" type="number" value="100"></label><label class="admin-inline-check"><input name="isActive" type="checkbox" checked>즉시 공개</label></div>${actions}</form><div id="adminRecreationListV2" class="admin-control-list"></div></section>`;
   }
 
   function toLocalDateTime(value) {
@@ -101,6 +108,10 @@
   function resetV2Form(form) {
     form?.reset();
     if (form?.recordId) form.recordId.value = "";
+    if (form?.sourceSubmissionId) {
+      form.sourceSubmissionId.value = "";
+      $("#adminSubmissionContext").hidden = true;
+    }
     if (form?.sortOrder) form.sortOrder.value = form.id.includes("Card") ? 3 : 100;
     if (form?.isActive) form.isActive.checked = true;
   }
@@ -128,6 +139,10 @@
     }
     const reset = event.target.closest("[data-v2-reset]");
     if (reset) return resetV2Form(reset.closest("form"));
+    const fromSubmission = event.target.closest("[data-edit-recreation-submission]");
+    if (fromSubmission) return editSubmission(fromSubmission.dataset.editRecreationSubmission);
+    const preview = event.target.closest("[data-admin-content-preview]");
+    if (preview) return showDraftPreview(preview.closest("form"));
     const edit = event.target.closest("[data-v2-edit]");
     if (edit) return editContentV2(edit.dataset.v2Edit, edit.dataset.id);
     const detail = event.target.closest("[data-community-detail]");
@@ -142,15 +157,15 @@
     if (update) {
       const [table, id, field, value] = update.dataset.v2Update.split(":");
       const parsed = value === "true" ? true : value === "false" ? false : value;
-      const { error } = await client().from(table).update({ [field]: parsed }).eq("id", id);
-      if (error) alert(error.message); else await loadContentV2();
+      try { requireAdmin(); await confirmWrite(client().from(table).update({ [field]: parsed }).eq("id", id)); await loadContentV2(); }
+      catch (error) { alert(error.message); }
       return;
     }
     const remove = event.target.closest("[data-v2-delete]");
     if (remove && confirm("이 항목을 삭제하시겠습니까?")) {
       const [table, id] = remove.dataset.v2Delete.split(":");
-      const { error } = await client().from(table).delete().eq("id", id);
-      if (error) alert(error.message); else await loadContentV2();
+      try { requireAdmin(); await confirmWrite(client().from(table).delete().eq("id", id)); await loadContentV2(); }
+      catch (error) { alert(error.message); }
     }
   }
 
@@ -216,16 +231,21 @@
   async function loadContentV2() {
     window.motfAdminProductReviews?.load();
     window.motfAdminCommunityRecords.load();
-    const [events, cards, popups, recreation, community, social] = await Promise.all([
+    const [events, cards, popups, recreation, community, social, submissions] = await Promise.all([
       client().from("platform_events").select("*").order("created_at", { ascending:false }),
       client().from("homepage_cards").select("*").order("sort_order"),
       client().from("popup_banners").select("*").order("created_at", { ascending:false }),
       client().from("recreation_activities").select("*").order("sort_order"),
-      client().from("community_posts").select("*").order("created_at", { ascending:false }).limit(100),
+      client().from("community_posts").select("*").is("deleted_at", null).order("created_at", { ascending:false }).limit(100),
       client().from("platform_settings").select("setting_value").eq("setting_key", "social").maybeSingle(),
+      client().from("recreation_submissions").select("*").eq("review_status", "pending").order("created_at", { ascending:false }).limit(100),
     ]);
     [events, cards, popups, recreation, community].forEach((result) => { if (result.error) console.warn(result.error); });
     adminEvents = events.data || []; adminCards = cards.data || []; adminPopups = popups.data || []; adminRecreation = recreation.data || []; adminCommunity = community.data || [];
+    recreationSubmissions = submissions.data || [];
+    const inbox = $("#adminRecreationInbox");
+    inbox.innerHTML = recreationSubmissions.map(submissionRow).join("") || '<p>접수된 추천이 없습니다.</p>';
+    listReadError(inbox, submissions);
     window.motfAdminBanners.apply(adminCards, adminEvents);
     $("#adminSocialFormV2").instagramUrl.value = social.data?.setting_value?.instagram_url || "";
     $("#adminEventListV2").innerHTML = adminEvents.map((item) => contentRow(item, `${item.title} · ${eventStatusLabel(item)} · ${new Date(item.starts_at).toLocaleString()}`, "platform_events", `<button class="secondary-btn" data-v2-edit="event" data-id="${item.id}">수정</button><button class="secondary-btn" data-v2-update="platform_events:${item.id}:status:${item.status === "closed" ? "scheduled" : "closed"}">${item.status === "closed" ? "자동화 재개" : "신청 마감"}</button>`)).join("") || '<div class="admin-control-empty">등록된 항목이 없습니다.</div>';
@@ -233,6 +253,50 @@
     $("#adminPopupListV2").innerHTML = adminPopups.map((item) => contentRow(item, `${item.title} · ${new Date(item.ends_at).toLocaleString()}까지`, "popup_banners", `<button class="secondary-btn" data-v2-edit="popup" data-id="${item.id}">수정</button><button class="secondary-btn" data-v2-update="popup_banners:${item.id}:is_active:${!item.is_active}">${item.is_active ? "중지" : "노출"}</button>`)).join("") || '<div class="admin-control-empty">등록된 항목이 없습니다.</div>';
     $("#adminCommunityListV2").innerHTML = adminCommunity.map((item) => contentRow(item, `${item.title} · ${item.author_name} · ${item.is_hidden ? "숨김" : "공개"}`, "community_posts", `<button class="secondary-btn" data-community-detail="${item.id}">본문·댓글</button><button class="secondary-btn" data-v2-edit="community" data-id="${item.id}">수정</button><button class="secondary-btn" data-v2-update="community_posts:${item.id}:is_hidden:${!item.is_hidden}">${item.is_hidden ? "공개" : "숨기기"}</button>`)).join("") || '<div class="admin-control-empty">등록된 항목이 없습니다.</div>';
     $("#adminRecreationListV2").innerHTML = adminRecreation.map((item) => contentRow(item, `${item.title} · ${playTypeLabel(item.play_type)} · ${item.is_active ? "공개" : "비공개"}`, "recreation_activities", `<button class="secondary-btn" data-v2-edit="recreation" data-id="${item.id}">수정</button><button class="secondary-btn" data-v2-update="recreation_activities:${item.id}:is_active:${!item.is_active}">${item.is_active ? "비공개" : "공개"}</button>`)).join("") || '<div class="admin-control-empty">등록된 항목이 없습니다.</div>';
+    listReadError($("#adminEventListV2"), events);
+    listReadError($("#adminCardListV2"), cards);
+    listReadError($("#adminHomeBannerList"), cards);
+    listReadError($("#adminPopupListV2"), popups);
+    listReadError($("#adminCommunityListV2"), community);
+    listReadError($("#adminRecreationListV2"), recreation);
+  }
+
+  function listReadError(element, result) {
+    if (!element || !result.error) return;
+    element.textContent = `목록을 불러오지 못했습니다. ${result.error.message}`;
+  }
+  function safeMedia(value) {
+    try { const url = new URL(value); return ["https:", "http:"].includes(url.protocol) ? url.href : ""; }
+    catch { return ""; }
+  }
+  function submissionRow(item) {
+    const draft = adminRecreation.some(row => row.source_submission_id === item.id);
+    const files = (item.media_urls || []).map(safeMedia).filter(Boolean);
+    const spaces = (item.spaces || []).map(value => value === "outdoor" ? "야외" : "실내").join(" · ");
+    return `<details class="admin-recreation-submission"><summary>${escapeHtml(item.title)} · ${new Date(item.created_at).toLocaleDateString("ko-KR")}${draft ? " · 작성 중" : ""}</summary><small>${escapeHtml([item.people_label, spaces].filter(Boolean).join(" · "))}</small><p class="admin-community-body">${escapeHtml(item.instructions || "")}</p>${files.map((url, i) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">첨부 ${i+1}</a>`).join(" ")} <button type="button" class="secondary-btn" data-edit-recreation-submission="${escapeHtml(item.id)}">${draft ? "작성 이어가기" : "검토 후 작성"}</button></details>`;
+  }
+  function editSubmission(id) {
+    const item = recreationSubmissions.find(row => row.id === id);
+    if (!item) return;
+    const draft = adminRecreation.find(row => row.source_submission_id === id);
+    if (draft) return editContentV2("recreation", draft.id);
+    const form = $("#adminRecreationFormV2");
+    resetV2Form(form);
+    const fields = form.elements;
+    fields.sourceSubmissionId.value = id;
+    fields.title.value = item.title;
+    fields.instructions.value = item.instructions || "";
+    fields.summary.value = item.instructions?.trim().split(/\n/)[0].slice(0,140) || item.title;
+    fields.playType.value = item.play_type || "team";
+    const counts = (item.people_label || "").match(/\d+/g)?.map(Number) || [];
+    if (counts.length === 1 && counts[0] > 0) fields.peopleMax.value = counts[0];
+    if (counts.length === 2 && counts[0] > 0 && counts[1] >= counts[0]) {
+      fields.peopleMin.value = counts[0]; fields.peopleMax.value = counts[1];
+    }
+    Array.from(fields.spaces.options).forEach(option => { option.selected = (item.spaces || []).includes(option.value); });
+    $("#adminSubmissionContext").textContent = `이용자 추천 원본: ${item.title} ${item.people_label || ""}`.trim();
+    $("#adminSubmissionContext").hidden = false;
+    form.scrollIntoView({ behavior:"smooth", block:"start" });
   }
 
   function editContentV2(kind, id) {
@@ -241,26 +305,62 @@
     const item = items?.find((row) => row.id === id);
     const form = $(selector);
     if (!item || !form) return;
-    form.recordId.value = item.id;
+    resetV2Form(form);
+    form.elements.recordId.value = item.id;
     if (kind === "event") {
-      form.title.value=item.title||""; form.shortDescription.value=item.short_description||""; form.venueName.value=item.venue_name||"";
+      form.elements.title.value=item.title||""; form.shortDescription.value=item.short_description||""; form.venueName.value=item.venue_name||"";
       form.startsAt.value=toLocalDateTime(item.starts_at); form.endsAt.value=toLocalDateTime(item.ends_at); form.opensAt.value=toLocalDateTime(item.application_opens_at); form.closesAt.value=toLocalDateTime(item.application_closes_at);
       form.price.value=item.price_per_person||0; form.capacity.value=item.capacity||1; form.formUrl.value=item.google_form_url||""; form.promoVideoUrl.value=item.promo_video_url||""; form.status.value=item.status||"scheduled"; form.description.value=item.description||""; form.highlights.value=(item.highlights||[]).join("\n");
     }
     if (kind === "card") {
-      form.title.value=item.title||""; form.subtitle.value=item.subtitle||""; form.linkUrl.value=item.link_url||""; form.placement.value=item.placement||"card_news"; form.homeSlot.value=item.home_slot||""; form.sortOrder.value=item.sort_order??3;
+      form.elements.title.value=item.title||""; form.subtitle.value=item.subtitle||""; form.linkUrl.value=item.link_url||""; form.placement.value=item.placement||"card_news"; form.homeSlot.value=item.home_slot||""; form.sortOrder.value=item.sort_order??3;
     }
     if (kind === "popup") {
-      form.title.value=item.title||""; form.linkUrl.value=item.link_url||""; form.startsAt.value=toLocalDateTime(item.starts_at); form.endsAt.value=toLocalDateTime(item.ends_at); form.dismissDays.value=item.dismiss_days??1; form.body.value=item.body||"";
+      form.elements.title.value=item.title||""; form.linkUrl.value=item.link_url||""; form.startsAt.value=toLocalDateTime(item.starts_at); form.endsAt.value=toLocalDateTime(item.ends_at); form.dismissDays.value=item.dismiss_days??1; form.body.value=item.body||"";
+      form.position.value=item.display_position||"center"; form.presentation.value=item.display_style||"classic"; form.linkLabel.value=item.link_label||"";
     }
     if (kind === "community") {
-      form.board.value=item.board_key||"field-info"; form.title.value=item.title||""; form.body.value=item.body||"";
+      form.board.value=item.board_key||"field-info"; form.elements.title.value=item.title||""; form.body.value=item.body||"";
     }
     if (kind === "recreation") {
-      form.title.value=item.title||""; form.summary.value=item.summary||""; form.peopleMin.value=item.people_min||""; form.peopleMax.value=item.people_max||""; form.playType.value=item.play_type||"team"; form.duration.value=item.duration_minutes||""; form.materials.value=(item.materials||[]).join(", "); form.instructions.value=item.instructions||""; form.scriptExample.value=item.script_example||""; form.exampleVideoUrl.value=item.example_video_url||""; form.sortOrder.value=item.sort_order??100; form.isActive.checked=Boolean(item.is_active);
+      form.elements.sourceSubmissionId.value = item.source_submission_id || "";
+      if (item.source_submission_id) {
+        $("#adminSubmissionContext").textContent = "이용자 추천에서 작성한 레크레이션";
+        $("#adminSubmissionContext").hidden = false;
+      }
+      form.elements.title.value=item.title||""; form.summary.value=item.summary||""; form.peopleMin.value=item.people_min||""; form.peopleMax.value=item.people_max||""; form.playType.value=item.play_type||"team"; form.duration.value=item.duration_minutes||""; form.materials.value=(item.materials||[]).join(", "); form.instructions.value=item.instructions||""; form.scriptExample.value=item.script_example||""; form.exampleVideoUrl.value=item.example_video_url||""; form.sortOrder.value=item.sort_order??100; form.isActive.checked=Boolean(item.is_active);
       Array.from(form.spaces.options).forEach((option)=>{ option.selected=(item.spaces||[]).includes(option.value); });
     }
     form.scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+
+  function showDraftPreview(form) {
+    const types = {
+      adminEventFormV2:["event",adminEvents,"MOriginal"], adminCardFormV2:["card",adminCards,"카드뉴스"],
+      adminPopupFormV2:["popup",adminPopups,"팝업"], adminCommunityFormV2:["community",adminCommunity,"커뮤니티"],
+      adminRecreationFormV2:["recreation",adminRecreation,"레크레이션"],
+    };
+    const type = types[form?.id];
+    if (!type) return;
+    const [kind, items, label] = type, f = form.elements;
+    const value = name => f.namedItem(name)?.value || "";
+    const item = items.find(row => row.id === value("recordId"));
+    const submission = recreationSubmissions.find(row => row.id === value("sourceSubmissionId"));
+    const files = Array.from(f.namedItem("mediaFiles")?.files || []);
+    const media = item?.media_urls || submission?.media_urls || [];
+    window.motfPreviewAdminContent(kind, {
+      title:value("title"), label:f.namedItem("board")?.selectedOptions?.[0]?.textContent || label,
+      image:item?.image_url || item?.poster_url || media.find(url => /\.(png|jpe?g|webp|gif)(\?|$)/i.test(url)),
+      imageFile:f.namedItem("imageFile")?.files[0] || f.namedItem("posterFile")?.files[0] || files.find(file => file.type.startsWith("image/")),
+      summary:value("summary") || value("shortDescription") || value("subtitle"),
+      body:value("body") || value("instructions") || value("description"),
+      script:value("scriptExample"), materials:value("materials"),
+      meta:[value("peopleMin") && `최소 ${value("peopleMin")}명`, value("peopleMax") && `최대 ${value("peopleMax")}명`,
+        value("duration") && `${value("duration")}분`, playTypeLabel(value("playType")),
+        ...Array.from(f.namedItem("spaces")?.selectedOptions || []).map(option => option.textContent)].filter(Boolean),
+      position:value("position"), style:value("presentation"), days:Number(value("dismissDays")),
+      button:value("linkUrl") ? value("linkLabel") || "자세히 보기" : "",
+    });
   }
 
   async function loadCommunityDetailV2(postId) {
@@ -274,11 +374,57 @@
 
   async function saveSocialV2(event) { event.preventDefault(); const url=event.target.instagramUrl.value.trim(); const {error}=await client().from("platform_settings").upsert({setting_key:"social",setting_value:{instagram_url:url},description:"공식 소셜 채널",is_public:true,updated_by:window.motfCurrentProfile.id}); alert(error?error.message:"공식 채널을 저장했습니다."); }
 
-  async function saveEventV2(event) { event.preventDefault(); const f=event.target; await withSubmitting(f, async()=>{ const current=adminEvents.find((x)=>x.id===f.recordId.value); const uploaded=await uploadMedia(f.posterFile.files[0],"events"); const gallery=[...(current?.gallery_urls||[]),...await uploadMediaList(f.galleryFiles.files,"events")]; const payload={slug:current?.slug||`${Date.now()}-${f.title.value.trim().replace(/\s+/g,"-").slice(0,24)}`,title:f.title.value.trim(),short_description:f.shortDescription.value.trim(),description:f.description.value.trim()||null,poster_url:uploaded||current?.poster_url,gallery_urls:gallery,venue_name:f.venueName.value.trim()||null,starts_at:new Date(f.startsAt.value).toISOString(),ends_at:new Date(f.endsAt.value).toISOString(),application_opens_at:new Date(f.opensAt.value).toISOString(),application_closes_at:new Date(f.closesAt.value).toISOString(),price_per_person:Number(f.price.value),capacity:Number(f.capacity.value),google_form_url:f.formUrl.value.trim()||null,promo_video_url:f.promoVideoUrl.value.trim()||null,status:f.status.value,highlights:f.highlights.value.split("\n").map(x=>x.trim()).filter(Boolean),created_by:current?.created_by||window.motfCurrentProfile.id}; if(!payload.poster_url) throw new Error("포스터 파일을 선택해주세요."); const query=current?client().from("platform_events").update(payload).eq("id",current.id):client().from("platform_events").insert(payload); const {error}=await query;if(error)throw error;resetV2Form(f);await loadContentV2(); }); }
-  async function saveCardV2(event) { event.preventDefault(); const f=event.target; await withSubmitting(f, async()=>{ const current=adminCards.find((x)=>x.id===f.recordId.value); const uploaded=await uploadMedia(f.imageFile.files[0],"homepage-cards"); const payload={title:f.title.value.trim(),subtitle:f.subtitle.value.trim()||null,image_url:uploaded||current?.image_url,link_url:f.linkUrl.value.trim()||null,placement:f.placement.value,home_slot:f.placement.value==="hero"&&f.homeSlot.value?Number(f.homeSlot.value):null,sort_order:Number(f.sortOrder.value)||0,created_by:current?.created_by||window.motfCurrentProfile.id}; if(!payload.image_url)throw new Error("이미지 파일을 선택해주세요."); if(payload.home_slot){await client().from("homepage_cards").update({home_slot:null}).eq("home_slot",payload.home_slot).neq("id",current?.id||"00000000-0000-0000-0000-000000000000");} const query=current?client().from("homepage_cards").update(payload).eq("id",current.id):client().from("homepage_cards").insert(payload);const {error}=await query;if(error)throw error;resetV2Form(f);await loadContentV2(); }); }
-  async function savePopupV2(event) { event.preventDefault(); const f=event.target; await withSubmitting(f, async()=>{ const current=adminPopups.find((x)=>x.id===f.recordId.value); const uploaded=await uploadMedia(f.imageFile.files[0],"popups"); const payload={title:f.title.value.trim(),body:f.body.value.trim()||null,image_url:uploaded||current?.image_url||null,link_url:f.linkUrl.value.trim()||null,starts_at:new Date(f.startsAt.value).toISOString(),ends_at:new Date(f.endsAt.value).toISOString(),dismiss_days:Number(f.dismissDays.value)||1,created_by:current?.created_by||window.motfCurrentProfile.id};const query=current?client().from("popup_banners").update(payload).eq("id",current.id):client().from("popup_banners").insert(payload);const {error}=await query;if(error)throw error;resetV2Form(f);await loadContentV2(); }); }
-  async function saveCommunityV2(event) { event.preventDefault(); const f=event.target; await withSubmitting(f, async()=>{ const current=adminCommunity.find((x)=>x.id===f.recordId.value); const media=[...(current?.media_urls||[]),...await uploadMediaList(f.mediaFiles.files,"community")]; const payload={author_id:current?.author_id||window.motfCurrentProfile.id,author_name:current?.author_name||"운영팀",board_key:f.board.value,title:f.title.value.trim(),body:f.body.value.trim(),media_urls:media};const query=current?client().from("community_posts").update(payload).eq("id",current.id):client().from("community_posts").insert(payload);const {error}=await query;if(error)throw error;resetV2Form(f);await loadContentV2(); }); }
-  async function saveRecreationV2(event) { event.preventDefault(); const f=event.target; await withSubmitting(f, async()=>{ const current=adminRecreation.find((x)=>x.id===f.recordId.value); const media=[...(current?.media_urls||[]),...await uploadMediaList(f.mediaFiles.files,"recreation")]; const scriptFile=await uploadMedia(f.scriptFile.files[0],"recreation-scripts"); const payload={title:f.title.value.trim(),summary:f.summary.value.trim(),people_min:Number(f.peopleMin.value)||null,people_max:Number(f.peopleMax.value)||null,spaces:Array.from(f.spaces.selectedOptions).map(x=>x.value),play_type:f.playType.value,duration_minutes:Number(f.duration.value)||null,materials:f.materials.value.split(",").map(x=>x.trim()).filter(Boolean),instructions:f.instructions.value.trim()||null,script_example:f.scriptExample.value.trim()||null,example_video_url:f.exampleVideoUrl.value.trim()||null,script_file_url:scriptFile||current?.script_file_url||null,media_urls:media,is_active:f.isActive.checked,sort_order:Number(f.sortOrder.value)||100,created_by:current?.created_by||window.motfCurrentProfile.id};const query=current?client().from("recreation_activities").update(payload).eq("id",current.id):client().from("recreation_activities").insert(payload);const {error}=await query;if(error)throw error;resetV2Form(f);await loadContentV2(); }); }
+  async function saveEventV2(event) { event.preventDefault(); const f=event.target; await withSubmitting(f, async()=>{ const current=adminEvents.find((x)=>x.id===f.recordId.value); const uploaded=await uploadMedia(f.posterFile.files[0],"events"); const gallery=[...(current?.gallery_urls||[]),...await uploadMediaList(f.galleryFiles.files,"events")]; const payload={slug:current?.slug||`${Date.now()}-${f.elements.title.value.trim().replace(/\s+/g,"-").slice(0,24)}`,title:f.elements.title.value.trim(),short_description:f.shortDescription.value.trim(),description:f.description.value.trim()||null,poster_url:uploaded||current?.poster_url,gallery_urls:gallery,venue_name:f.venueName.value.trim()||null,starts_at:new Date(f.startsAt.value).toISOString(),ends_at:new Date(f.endsAt.value).toISOString(),application_opens_at:new Date(f.opensAt.value).toISOString(),application_closes_at:new Date(f.closesAt.value).toISOString(),price_per_person:Number(f.price.value),capacity:Number(f.capacity.value),google_form_url:f.formUrl.value.trim()||null,promo_video_url:f.promoVideoUrl.value.trim()||null,status:f.status.value,highlights:f.highlights.value.split("\n").map(x=>x.trim()).filter(Boolean),created_by:current?.created_by||window.motfCurrentProfile.id}; if(!payload.poster_url) throw new Error("포스터 파일을 선택해주세요."); const query=current?client().from("platform_events").update(payload).eq("id",current.id):client().from("platform_events").insert(payload); await confirmWrite(query);resetV2Form(f);await loadContentV2(); }); }
+  async function saveCardV2(event) { event.preventDefault(); const f=event.target; await withSubmitting(f, async()=>{ const current=adminCards.find((x)=>x.id===f.recordId.value); const uploaded=await uploadMedia(f.imageFile.files[0],"homepage-cards"); const payload={title:f.elements.title.value.trim(),subtitle:f.subtitle.value.trim()||null,image_url:uploaded||current?.image_url,link_url:f.linkUrl.value.trim()||null,placement:f.placement.value,home_slot:f.placement.value==="hero"&&f.homeSlot.value?Number(f.homeSlot.value):null,sort_order:Number(f.sortOrder.value)||0,created_by:current?.created_by||window.motfCurrentProfile.id}; if(!payload.image_url)throw new Error("이미지 파일을 선택해주세요."); if(payload.home_slot){await client().from("homepage_cards").update({home_slot:null}).eq("home_slot",payload.home_slot).neq("id",current?.id||"00000000-0000-0000-0000-000000000000");} const query=current?client().from("homepage_cards").update(payload).eq("id",current.id):client().from("homepage_cards").insert(payload);await confirmWrite(query);resetV2Form(f);await loadContentV2(); }); }
+  async function savePopupV2(event) { event.preventDefault(); const f=event.target; await withSubmitting(f, async()=>{ const current=adminPopups.find((x)=>x.id===f.recordId.value); const uploaded=await uploadMedia(f.imageFile.files[0],"popups"); const starts=new Date(f.startsAt.value),ends=new Date(f.endsAt.value);if(ends<=starts)throw new Error("종료 시각은 시작 시각보다 뒤여야 합니다."); const payload={display_position:f.position.value,display_style:f.presentation.value,link_label:f.linkLabel.value.trim()||null,title:f.elements.title.value.trim(),body:f.body.value.trim()||null,image_url:uploaded||current?.image_url||null,link_url:f.linkUrl.value.trim()||null,starts_at:new Date(f.startsAt.value).toISOString(),ends_at:new Date(f.endsAt.value).toISOString(),dismiss_days:Number(f.dismissDays.value),created_by:current?.created_by||window.motfCurrentProfile.id};const query=current?client().from("popup_banners").update(payload).eq("id",current.id):client().from("popup_banners").insert(payload);await confirmWrite(query);resetV2Form(f);await loadContentV2(); }); }
+  async function saveCommunityV2(event) {
+    event.preventDefault();
+    const form = event.currentTarget, f = form.elements;
+    await withSubmitting(form, async () => {
+      requireAdmin();
+      const current = adminCommunity.find(x => x.id === f.recordId.value);
+      const title = f.title.value.trim(), body = f.body.value.trim();
+      if (!title || !body) throw new Error("제목과 내용을 입력해주세요.");
+      const media = [...(current?.media_urls || []), ...await uploadMediaList(f.mediaFiles.files, "community")];
+      const table = client().from("community_posts");
+      const fields = { board_key:f.board.value, title, body, media_urls:media };
+      await confirmWrite(current ? table.update(fields).eq("id", current.id) :
+        table.insert({ ...fields, author_id:window.motfCurrentProfile.id, author_name:"운영팀", is_hidden:false }));
+      resetV2Form(form);
+      await loadContentV2();
+      alert(current?.is_hidden ? "숨김 상태로 수정했습니다." : "커뮤니티에 공개했습니다.");
+    });
+  }
+  async function saveRecreationV2(event) {
+    event.preventDefault();
+    const form = event.currentTarget, f = form.elements;
+    await withSubmitting(form, async () => {
+      requireAdmin();
+      const current = adminRecreation.find(x => x.id === f.recordId.value);
+      const submission = recreationSubmissions.find(x => x.id === f.sourceSubmissionId.value);
+      const title = f.title.value.trim(), summary = f.summary.value.trim();
+      const min = Number(f.peopleMin.value) || null, max = Number(f.peopleMax.value) || null;
+      if (!title || !summary) throw new Error("이름과 한 줄 소개를 입력해주세요.");
+      if (min && max && min > max) throw new Error("최대 인원은 최소 인원 이상이어야 합니다.");
+      const media = [...(current?.media_urls || submission?.media_urls || []), ...await uploadMediaList(f.mediaFiles.files, "recreation")];
+      const scriptFile = await uploadMedia(f.scriptFile.files[0], "recreation-scripts");
+      const fields = {
+        title, summary, people_min:min, people_max:max, spaces:Array.from(f.spaces.selectedOptions).map(x => x.value),
+        play_type:f.playType.value, duration_minutes:Number(f.duration.value) || null,
+        materials:f.materials.value.split(",").map(x => x.trim()).filter(Boolean),
+        instructions:f.instructions.value.trim() || null, script_example:f.scriptExample.value.trim() || null,
+        example_video_url:f.exampleVideoUrl.value.trim() || null, script_file_url:scriptFile || current?.script_file_url || null,
+        media_urls:media, is_active:f.isActive.checked, sort_order:Number(f.sortOrder.value || 100),
+        source_submission_id:current?.source_submission_id || submission?.id || null,
+      };
+      const table = client().from("recreation_activities");
+      await confirmWrite(current ? table.update(fields).eq("id", current.id) :
+        table.insert({ ...fields, created_by:window.motfCurrentProfile.id }));
+      resetV2Form(form);
+      await loadContentV2();
+      alert(fields.is_active ? "레크레이션을 공개했습니다." : "비공개로 저장했습니다.");
+    });
+  }
 
   function bindForms(){
     $("#adminCommissionForm")?.addEventListener("submit",saveCommission); $("#adminPointForm")?.addEventListener("submit",adjustPoints); $("#adminCouponForm")?.addEventListener("submit",saveCoupon); $("#adminCampaignForm")?.addEventListener("submit",saveCampaign); $("#adminSocialForm")?.addEventListener("submit",saveSocial); $("#adminEventForm")?.addEventListener("submit",saveEvent); $("#adminCardForm")?.addEventListener("submit",saveCard); $("#adminPopupForm")?.addEventListener("submit",savePopup); $("#adminCommunityForm")?.addEventListener("submit",saveCommunityPost); $("#adminRecreationForm")?.addEventListener("submit",saveRecreation);
