@@ -98,7 +98,7 @@
       <section data-admin-content-pane="cards" hidden><form id="adminCardFormV2" class="admin-control-card"><input name="recordId" type="hidden"><h2>카드뉴스·프로모션 등록·수정</h2><div class="admin-form-grid"><label>제목<input name="title" required></label><label>설명<input name="subtitle"></label><label>이미지 파일<input name="imageFile" type="file" accept="image/*"></label><label>연결 URL<input name="linkUrl" type="url"></label><label>콘텐츠 유형<select name="placement"><option value="card_news">카드뉴스</option><option value="promotion">프로모션</option><option value="hero">moTF PICK</option></select></label><label>moTF PICK 위치<select name="homeSlot"><option value="">미사용</option><option value="1">1 · 큰 카드</option><option value="2">2 · 오른쪽 위</option><option value="3">3 · 오른쪽 아래</option></select></label><label>목록 순서<input name="sortOrder" type="number" min="0" max="99" value="3"></label></div>${actions}</form><div id="adminCardListV2" class="admin-control-list"></div></section>
       <section data-admin-content-pane="popups" hidden><form id="adminPopupFormV2" class="admin-control-card"><input name="recordId" type="hidden"><h2>팝업 등록·수정</h2><div class="admin-form-grid"><label>제목<input name="title" required></label><label>이미지 파일<input name="imageFile" type="file" accept="image/*"></label><label>연결 URL<input name="linkUrl" type="url"></label><label>버튼 문구<input name="linkLabel" maxlength="40" placeholder="자세히 보기"></label><label>팝업 위치<select name="position"><option value="center">화면 중앙</option><option value="top">화면 상단</option><option value="bottom-right">오른쪽 아래</option></select></label><label>디자인<select name="presentation"><option value="classic">기본</option><option value="image">이미지 전체 보기</option><option value="notice">텍스트 공지</option></select></label><label>시작<input name="startsAt" type="datetime-local" required value="${dateInput()}"></label><label>종료<input name="endsAt" type="datetime-local" required value="${dateInput(7)}"></label><label>닫기 유지 일수<input name="dismissDays" type="number" min="0" max="365" value="1"></label><label class="admin-field-wide">내용<textarea name="body" rows="3"></textarea></label></div>${actions}</form><div id="adminPopupListV2" class="admin-control-list"></div></section>
       <section data-admin-content-pane="community" hidden><form id="adminCommunityFormV2" class="admin-control-card"><input name="recordId" type="hidden"><h2>운영팀 게시글 등록·수정</h2><div class="admin-form-grid"><label>게시판<select name="board"><option value="market-share">나눔장터</option><option value="match">대결신청</option><option value="field-info">현장정보</option></select></label><label>제목<input name="title" required maxlength="100"></label><label class="admin-field-wide">내용<textarea name="body" rows="6" required></textarea></label><label class="admin-field-wide">사진·영상 첨부<input name="mediaFiles" type="file" accept="image/*,video/*" multiple></label></div>${actions}</form><div id="adminCommunityListV2" class="admin-control-list"></div><div id="adminCommunityDetailV2" class="admin-community-detail"></div></section>
-      <section data-admin-content-pane="recreation" hidden><section class="admin-control-card"><h2>이용자 추천 접수함</h2><div id="adminRecreationInbox"></div></section><form id="adminRecreationFormV2" class="admin-control-card"><input name="recordId" type="hidden"><input name="sourceSubmissionId" type="hidden"><p id="adminSubmissionContext" hidden></p><h2>레크레이션 등록·수정</h2><div class="admin-form-grid"><label>이름<input name="title" required></label><label>진행 유형<select name="playType"><option value="icebreak">아이스브레이킹</option><option value="team">팀전</option><option value="solo">개인전</option></select></label><label>최소 인원<input name="peopleMin" type="number" min="1"></label><label>최대 인원<input name="peopleMax" type="number" min="1"></label><label>소요 시간(분)<input name="duration" type="number" min="1"></label><label>공간<select name="spaces" multiple size="2"><option value="indoor">실내</option><option value="outdoor">야외</option></select></label><label class="admin-field-wide">한 줄 소개<input name="summary" required></label><label class="admin-field-wide">준비물 (쉼표 구분)<input name="materials"></label><label class="admin-field-wide">진행 방법<textarea name="instructions" rows="4"></textarea></label><label class="admin-field-wide">진행 대본<textarea name="scriptExample" rows="4"></textarea></label><label>예시 영상 URL<input name="exampleVideoUrl" type="url" placeholder="https://youtu.be/..."></label><label>대본 파일<input name="scriptFile" type="file" accept=".txt,.pdf,.doc,.docx,application/pdf"></label><div class="admin-field-wide admin-saved-recreation-media" id="adminSavedRecreationMedia" hidden></div><label class="admin-field-wide">사진·영상 추가<input name="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif,.jfif,video/mp4,video/webm" multiple></label><label>노출 순서<input name="sortOrder" type="number" value="100"></label><label class="admin-inline-check"><input name="isActive" type="checkbox" checked>즉시 공개</label></div>${actions}</form><div id="adminRecreationListV2" class="admin-control-list"></div></section>`;
+      <section data-admin-content-pane="recreation" hidden><section class="admin-control-card"><h2>이용자 추천 접수함</h2><div id="adminRecreationInbox"></div></section><form id="adminRecreationFormV2" class="admin-control-card"><input name="recordId" type="hidden"><input name="sourceSubmissionId" type="hidden"><p id="adminSubmissionContext" hidden></p><h2>레크레이션 등록·수정</h2><div class="admin-form-grid"><label>이름<input name="title" required></label><label>진행 유형<select name="playType"><option value="icebreak">아이스브레이킹</option><option value="team">팀전</option><option value="solo">개인전</option></select></label><label>최소 인원<input name="peopleMin" type="number" min="1"></label><label>최대 인원<input name="peopleMax" type="number" min="1"></label><label>소요 시간(분)<input name="duration" type="number" min="1"></label><label>공간<select name="spaces" multiple size="2"><option value="indoor">실내</option><option value="outdoor">야외</option></select></label><label class="admin-field-wide">한 줄 소개<input name="summary" required></label><label class="admin-field-wide">준비물 (쉼표 구분)<input name="materials"></label><label class="admin-field-wide">진행 방법<textarea name="instructions" rows="4"></textarea></label><label class="admin-field-wide">진행 대본<textarea name="scriptExample" rows="4"></textarea></label><label>예시 영상 URL<input name="exampleVideoUrl" type="url" placeholder="https://youtu.be/..."></label><label>대본 파일<input name="scriptFile" type="file" accept=".txt,.pdf,.doc,.docx,application/pdf"></label><div id="adminRecreationCover" class="admin-field-wide admin-saved-recreation-media" hidden></div><label>대표 사진<input name="coverFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,.jfif"></label><label data-remove-recreation-cover class="admin-inline-check" hidden><input name="removeCover" type="checkbox">대표 사진 제거</label><label class="admin-field-wide">예시 문제<textarea name="exampleQuestions" maxlength="8000" rows="5"></textarea></label><div id="adminRecreationExamples" class="admin-field-wide admin-saved-recreation-media" hidden></div><label>예시 문제 사진<input name="exampleFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif,.jfif" multiple></label><label data-remove-recreation-examples class="admin-inline-check" hidden><input name="removeExamples" type="checkbox">기존 예시 사진 제거</label><div class="admin-field-wide admin-saved-recreation-media" id="adminSavedRecreationMedia" hidden></div><label class="admin-field-wide">사진·영상 추가<input name="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif,.jfif,video/mp4,video/webm" multiple></label><label>노출 순서<input name="sortOrder" type="number" value="100"></label><label class="admin-inline-check"><input name="isActive" type="checkbox" checked>즉시 공개</label></div>${actions}</form><div id="adminRecreationListV2" class="admin-control-list"></div></section>`;
   }
 
   function toLocalDateTime(value) {
@@ -115,6 +115,7 @@
       form.sourceSubmissionId.value = "";
       $("#adminSubmissionContext").hidden = true;
       renderSavedRecreationMedia([]);
+      renderRecreationEditorialMedia();
     }
     if (form?.sortOrder) form.sortOrder.value = form.id.includes("Card") ? 3 : 100;
     if (form?.isActive) form.isActive.checked = true;
@@ -279,16 +280,24 @@
   function isRecreationImage(url) {
     return /\.(png|jpe?g|jfif|webp|gif)$/i.test(new URL(url).pathname);
   }
-  function renderSavedRecreationMedia(value) {
-    const gallery = $("#adminSavedRecreationMedia");
+  function renderSavedRecreationMedia(value, selector = "#adminSavedRecreationMedia", title = "저장된 첨부") {
+    const gallery = $(selector);
     if (!gallery) return;
     const urls = recreationMediaUrls(value);
     gallery.hidden = !urls.length;
-    gallery.innerHTML = urls.length ? `<strong>저장된 첨부 ${urls.length}개</strong><ul>${urls.map((url, index) => {
+    gallery.innerHTML = urls.length ? `<strong>${title} ${urls.length}개</strong><ul>${urls.map((url, index) => {
       const image = isRecreationImage(url);
       const label = `${image ? "사진" : "첨부"} ${index + 1}`;
       return `<li><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${image ? `<img src="${escapeHtml(url)}" alt="" loading="lazy">` : ""}<span>${label}</span></a></li>`;
     }).join("")}</ul>` : "";
+  }
+  function renderRecreationEditorialMedia(item = {}) {
+    const cover = safeMedia(item.cover_image_url);
+    const examples = recreationMediaUrls(item.example_image_urls);
+    renderSavedRecreationMedia(cover ? [cover] : [], "#adminRecreationCover", "등록된 대표 사진");
+    renderSavedRecreationMedia(examples, "#adminRecreationExamples", "등록된 예시 사진");
+    $("[data-remove-recreation-cover]").hidden = !cover;
+    $("[data-remove-recreation-examples]").hidden = !examples.length;
   }
   function submissionRow(item) {
     const draft = adminRecreation.some(row => row.source_submission_id === item.id);
@@ -346,6 +355,8 @@
     }
     if (kind === "recreation") {
       renderSavedRecreationMedia(item.media_urls);
+      renderRecreationEditorialMedia(item);
+      form.elements.exampleQuestions.value = item.example_questions || "";
       form.elements.sourceSubmissionId.value = item.source_submission_id || "";
       if (item.source_submission_id) {
         $("#adminSubmissionContext").textContent = "이용자 추천에서 작성한 레크레이션";
@@ -373,8 +384,11 @@
     const media = recreationMediaUrls(item?.media_urls || submission?.media_urls);
     window.motfPreviewAdminContent(kind, {
       title:value("title"), label:f.namedItem("board")?.selectedOptions?.[0]?.textContent || label,
-      image:item?.image_url || item?.poster_url || media.find(isRecreationImage),
-      imageFile:f.namedItem("imageFile")?.files[0] || f.namedItem("posterFile")?.files[0] || files.find(file => file.type.startsWith("image/")),
+      image:(!f.namedItem("removeCover")?.checked && item?.cover_image_url) || item?.image_url || item?.poster_url || media.find(isRecreationImage),
+      imageFile:f.namedItem("coverFile")?.files[0] || f.namedItem("imageFile")?.files[0] || f.namedItem("posterFile")?.files[0] || (!item?.cover_image_url && files.find(file => file.type.startsWith("image/"))),
+      exampleQuestions:kind === "recreation" ? value("exampleQuestions") : "",
+      exampleImages:kind === "recreation" && !f.removeExamples.checked ? recreationMediaUrls(item?.example_image_urls) : [],
+      exampleFiles:kind === "recreation" ? Array.from(f.exampleFiles.files) : [],
       summary:value("summary") || value("shortDescription") || value("subtitle"),
       body:value("body") || value("instructions") || value("description"),
       script:value("scriptExample"), materials:value("materials"),
@@ -429,10 +443,22 @@
       const min = Number(f.peopleMin.value) || null, max = Number(f.peopleMax.value) || null;
       if (!title || !summary) throw new Error("이름과 한 줄 소개를 입력해주세요.");
       if (min && max && min > max) throw new Error("최대 인원은 최소 인원 이상이어야 합니다.");
+      const coverFile = f.coverFile.files[0];
+      const exampleFiles = Array.from(f.exampleFiles.files);
+      const imageFiles = [...(coverFile ? [coverFile] : []), ...exampleFiles];
+      if (imageFiles.some(file => !(file.type.startsWith("image/") && recreationExtensions[file.type]) &&
+        !(!file.type && /\.(jpe?g|jfif)$/i.test(file.name)))) {
+        throw new Error("대표·예시 사진은 JPG, PNG, WebP 또는 GIF 파일을 선택해주세요.");
+      }
+      if (imageFiles.some(file => !file.size || file.size > 20 * 1024 * 1024)) throw new Error("사진은 파일당 최대 20MB까지 첨부할 수 있습니다.");
+      const keptExamples = f.removeExamples.checked ? [] : recreationMediaUrls(current?.example_image_urls);
+      if (keptExamples.length + exampleFiles.length > 10) throw new Error("예시 문제 사진은 최대 10장까지 등록할 수 있습니다.");
       const previousMedia = recreationMediaUrls(current?.media_urls || submission?.media_urls);
-      const uploaded = await uploadMediaList(f.mediaFiles.files, "recreation");
-      if (uploaded.some(url => !safeMedia(url))) throw new Error("업로드된 첨부 주소를 확인하지 못했습니다.");
-      const media = [...previousMedia, ...uploaded];
+      const [uploaded, coverUpload, exampleUploads] = await Promise.all([
+        uploadMediaList(f.mediaFiles.files, "recreation"), uploadMedia(coverFile, "recreation"), uploadMediaList(exampleFiles, "recreation"),
+      ]);
+      if ([...uploaded, ...(coverFile ? [coverUpload] : []), ...exampleUploads].some(url => !safeMedia(url))) throw new Error("업로드된 첨부 주소를 확인하지 못했습니다.");
+      const media = recreationMediaUrls([...previousMedia, ...uploaded]);
       const scriptFile = await uploadMedia(f.scriptFile.files[0], "recreation-scripts");
       const fields = {
         title, summary, people_min:min, people_max:max, spaces:Array.from(f.spaces.selectedOptions).map(x => x.value),
@@ -441,6 +467,9 @@
         instructions:f.instructions.value.trim() || null, script_example:f.scriptExample.value.trim() || null,
         example_video_url:f.exampleVideoUrl.value.trim() || null, script_file_url:scriptFile || current?.script_file_url || null,
         media_urls:media, is_active:f.isActive.checked, sort_order:Number(f.sortOrder.value || 100),
+        cover_image_url:safeMedia(coverUpload || (!f.removeCover.checked && current?.cover_image_url)) || null,
+        example_questions:f.exampleQuestions.value.trim() || null,
+        example_image_urls:recreationMediaUrls([...keptExamples, ...exampleUploads]),
         source_submission_id:current?.source_submission_id || submission?.id || null,
       };
       const table = client().from("recreation_activities");
@@ -451,8 +480,12 @@
       adminRecreation = [...adminRecreation.filter(item => item.id !== saved.id), saved];
       f.recordId.value = saved.id;
       const savedMedia = recreationMediaUrls(saved.media_urls);
-      if (media.length !== savedMedia.length || media.some(url => !savedMedia.includes(url))) {
+      const savedExamples = recreationMediaUrls(saved.example_image_urls);
+      if (media.length !== savedMedia.length || media.some(url => !savedMedia.includes(url)) ||
+        fields.example_image_urls.length !== savedExamples.length || fields.example_image_urls.some(url => !savedExamples.includes(url)) ||
+        (saved.cover_image_url || null) !== fields.cover_image_url || (saved.example_questions || null) !== fields.example_questions) {
         renderSavedRecreationMedia(savedMedia);
+        renderRecreationEditorialMedia(saved);
         throw new Error("일부 첨부가 저장되지 않았습니다. 저장된 첨부 목록을 확인해주세요.");
       }
       await loadContentV2();
