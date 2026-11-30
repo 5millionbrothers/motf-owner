@@ -69,7 +69,7 @@
     const isMarket = business.business_type === "market";
     const table = isMarket ? "market_orders" : "reservations";
     const fields = isMarket
-      ? "id,customer_name,total_amount,status,created_at,pickup_time,market_order_items(item_name,quantity)"
+      ? "id,customer_name,total_amount,status,created_at,pickup_date,pickup_time,market_order_items(item_name,quantity)"
       : "id,customer_name,group_name,offering_name,total_amount,status,event_date,created_at";
     const { data, error } = await client().from(table).select(fields).is("launch_archived_at",null)
       .eq("business_id", business.id).order("created_at", { ascending: false }).limit(300);
@@ -82,7 +82,7 @@
       targetName: isMarket
         ? (item.market_order_items || []).map((row) => `${row.item_name || "상품"} ${row.quantity || 1}개`).join(", ") || "공판장 주문"
         : item.offering_name,
-      activityDate: isMarket ? item.created_at : item.event_date,
+      activityDate: isMarket ? item.pickup_date : item.event_date,
       createdAt: item.created_at,
     }));
 
@@ -284,7 +284,9 @@
 
     const pendingCards = pending.slice(0, 5).map((item) => {
       const kind = item.kind || (business.business_type === "market" ? "market" : "stay");
-      const dateText = String(item.activityDate || item.event_date || item.pickup_time || item.created_at || "").slice(0, 10);
+      const dateText = isMarket
+        ? [item.pickup_date || "날짜 미기록", String(item.pickup_time || "").slice(0, 5)].filter(Boolean).join(" ")
+        : String(item.activityDate || item.event_date || "").slice(0, 10);
       const targetText = item.targetName || item.offering_name || "요청 항목";
       const amount = Number(item.total_amount || item.amount || 0);
       const deadlineHtml = isMarket ? (window.motfMarketDeadlineHtml?.(item.createdAt || item.created_at, business) || "") : "";

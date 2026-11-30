@@ -1728,10 +1728,13 @@
     return draft.offering_name || item.order_name || "숙소 예약";
   }
 
+  function marketPickupLabel(date, time) {
+    return [date || "날짜 미기록", String(time || "").slice(0, 5)].filter(Boolean).join(" ");
+  }
+
   function pendingIntentToTransaction(item = {}, businessName = "입금 대기") {
     const draft = item.draft || {};
     const issuedDate = String(item.virtual_account_issued_at || item.created_at || "").slice(0, 10);
-    const pickupTime = String(draft.pickup_time || "").slice(0, 5);
     const customerName = draft.group_name
       ? `${draft.customer_name || "이용자"} (${draft.group_name})`
       : draft.customer_name || "이용자";
@@ -1746,7 +1749,7 @@
       createdAt: item.created_at || item.virtual_account_issued_at,
       created_at: item.created_at || item.virtual_account_issued_at,
       date: item.kind === "market"
-        ? `${issuedDate} ${pickupTime}`.trim()
+        ? marketPickupLabel(draft.pickup_date, draft.pickup_time)
         : draft.event_date || issuedDate,
       target: pendingIntentTarget(item),
       amount: item.amount,
@@ -2040,7 +2043,7 @@
     await syncCommissionSettings();
     const table = business.business_type === "market" ? "market_orders" : "reservations";
     const fields = business.business_type === "market"
-      ? "id, customer_name, contact_phone, pickup_time, total_amount, status, reject_reason, refund_status, refund_amount, created_at, market_order_items(item_name, quantity)"
+      ? "id, customer_name, contact_phone, pickup_date, pickup_time, total_amount, status, reject_reason, refund_status, refund_amount, created_at, market_order_items(item_name, quantity)"
       : "id, customer_name, contact_phone, group_name, event_date, offering_name, total_amount, status, reject_reason, refund_status, refund_amount, created_at";
     const { data, error } = await client().from(table).select(fields).is("launch_archived_at",null).eq("business_id", business.id).order("created_at", { ascending: false });
     if (window.motfCurrentBusiness?.id !== business.id || !window.motfHasBusinessPermission("reservations")) return;
@@ -2066,7 +2069,7 @@
       createdAt: item.created_at,
       created_at: item.created_at,
       date: business.business_type === "market"
-        ? `${String(item.created_at || "").slice(0, 10)} ${String(item.pickup_time || "").slice(0, 5)}`.trim()
+        ? marketPickupLabel(item.pickup_date, item.pickup_time)
         : item.event_date,
       target: business.business_type === "market"
         ? (item.market_order_items || []).map((row) => `${row.item_name} ${row.quantity}개`).join(", ")
@@ -2160,7 +2163,7 @@
     const [businessResult, reservationResult, orderResult, intentResult] = await Promise.all([
       client().from("businesses").select("id, business_name, business_type"),
       client().from("reservations").select("id, business_id, customer_name, group_name, event_date, offering_name, total_amount, status, reject_reason, refund_status, refund_amount, created_at").is("launch_archived_at",null).order("created_at", { ascending: false }),
-      client().from("market_orders").select("id, business_id, customer_name, pickup_time, total_amount, status, reject_reason, refund_status, refund_amount, created_at, market_order_items(item_name, quantity)").is("launch_archived_at",null).order("created_at", { ascending: false }),
+      client().from("market_orders").select("id, business_id, customer_name, pickup_date, pickup_time, total_amount, status, reject_reason, refund_status, refund_amount, created_at, market_order_items(item_name, quantity)").is("launch_archived_at",null).order("created_at", { ascending: false }),
       client().rpc("list_launch_pending_payment_intents", { target_business_id: null }),
     ]);
     if (businessResult.error || reservationResult.error || orderResult.error || intentResult.error) return console.error(businessResult.error || reservationResult.error || orderResult.error || intentResult.error);
@@ -2169,7 +2172,7 @@
     adminTransactions = [
       ...(intentResult.data || []).filter((item) => item.kind !== "extra_charge").map((item) => pendingIntentToTransaction(item, nameOf(pendingIntentBusinessId(item)))),
       ...(reservationResult.data || []).map((item) => ({ kind:"stay", id:item.id, businessId:item.business_id, businessName:nameOf(item.business_id), customerName:item.group_name ? `${item.customer_name} (${item.group_name})` : item.customer_name, date:item.event_date, target:item.offering_name, amount:item.total_amount, status:item.status, rejectReason:item.reject_reason, refundStatus:item.refund_status, refundAmount:item.refund_amount })),
-      ...(orderResult.data || []).map((item) => ({ kind:"market", id:item.id, businessId:item.business_id, businessName:nameOf(item.business_id), customerName:item.customer_name, date:`${String(item.created_at || "").slice(0,10)} ${String(item.pickup_time || "").slice(0,5)}`.trim(), target:(item.market_order_items || []).map((row)=>`${row.item_name} ${row.quantity}개`).join(", "), amount:item.total_amount, status:item.status, rejectReason:item.reject_reason, refundStatus:item.refund_status, refundAmount:item.refund_amount })),
+      ...(orderResult.data || []).map((item) => ({ kind:"market", id:item.id, businessId:item.business_id, businessName:nameOf(item.business_id), customerName:item.customer_name, date:marketPickupLabel(item.pickup_date, item.pickup_time), target:(item.market_order_items || []).map((row)=>`${row.item_name} ${row.quantity}개`).join(", "), amount:item.total_amount, status:item.status, rejectReason:item.reject_reason, refundStatus:item.refund_status, refundAmount:item.refund_amount })),
     ];
     const filter = document.getElementById("masterOrderPartnerFilter");
     if (filter) {

@@ -2685,3 +2685,16 @@
 .owner-receipt-form label { display:grid; gap:5px; }
 .owner-receipt-form input { max-width:100%; }
 .owner-receipt-form button { justify-self:start; }
+
+.admin-gathering-item { overflow-wrap:anywhere; }
+.admin-gathering-item summary { cursor:pointer; }
+.admin-gathering-item summary span { display:block; margin:4px 0 0 14px; color:var(--muted); font-size:13px; }
+.admin-gathering-facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); gap:12px; padding:14px 0; border-bottom:1px solid var(--line); }
+.admin-gathering-facts dt { color:var(--muted); font-size:12px; }
+.admin-gathering-facts dd { margin:5px 0 0; white-space:pre-wrap; }
+.admin-gathering-body { white-space:pre-wrap; }
+.admin-gathering-form { display:grid; gap:10px; padding-top:12px; margin-top:12px; border-top:1px solid var(--line); }
+.admin-gathering-form label { display:grid; gap:5px; min-width:0; }
+.admin-gathering-form :is(input,textarea) { width:100%; min-width:0; }
+.admin-gathering-form h3 { margin:0; font-size:15px; }
+#adminGatheringStatus:empty { display:none; }

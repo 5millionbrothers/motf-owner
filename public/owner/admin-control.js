@@ -241,7 +241,7 @@
       client().from("homepage_cards").select("*").order("sort_order"),
       client().from("popup_banners").select("*").order("created_at", { ascending:false }),
       client().from("recreation_activities").select("*").order("sort_order"),
-      client().from("community_posts").select("*").is("deleted_at", null).order("created_at", { ascending:false }).limit(100),
+      client().from("community_posts").select("*").is("deleted_at", null).neq("board_key", "together").order("created_at", { ascending:false }).limit(100),
       client().from("platform_settings").select("setting_value").eq("setting_key", "social").maybeSingle(),
       client().from("recreation_submissions").select("*").eq("review_status", "pending").order("created_at", { ascending:false }).limit(100),
     ]);
