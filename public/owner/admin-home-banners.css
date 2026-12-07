@@ -43,6 +43,10 @@
 .admin-saved-recreation-media ul { display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); list-style:none; gap:10px; padding:0; margin:8px 0 0; }
 .admin-saved-recreation-media a { display:grid; gap:6px; min-width:0; color:inherit; overflow-wrap:anywhere; }
 .admin-saved-recreation-media img { display:block; width:100%; aspect-ratio:4/3; object-fit:contain; border:1px solid var(--line); border-radius:6px; background:#f4f6f1; }
+.admin-saved-recreation-media li { display:grid; align-content:start; gap:5px; min-width:0; overflow-wrap:anywhere; }
+.admin-saved-recreation-media li button { justify-self:start; min-height:34px; padding:4px 8px; }
+.admin-saved-recreation-media li small { color:var(--muted); }
+.admin-media-removed a { opacity:.55; }
 .admin-preview-examples { display:grid; gap:10px; padding-top:12px; border-top:1px solid #dce5d3; }
 .admin-preview-examples h3 { margin:0; font-size:16px; }
 .admin-preview-examples > div { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px; }
